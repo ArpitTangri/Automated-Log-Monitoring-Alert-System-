@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -f logs.db logs/app.log)",
+      "Bash(python -m uvicorn src.api.endpoints:app --host 127.0.0.1 --port 8000 --log-level warning)"
+    ]
+  }
+}

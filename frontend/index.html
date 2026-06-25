@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log Monitor - Operations Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">LM</div>
+      <div class="brand-text">
+        <div class="brand-title">Log Monitor</div>
+        <div class="brand-sub">Operations console</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Dashboard">
+      <a href="#" class="nav-item active" data-view="overview"><span class="nav-icon">01</span> Overview</a>
+      <a href="#" class="nav-item" data-view="logs"><span class="nav-icon">02</span> Logs</a>
+      <a href="#" class="nav-item" data-view="alerts"><span class="nav-icon">03</span> Alerts</a>
+      <a href="#" class="nav-item" data-view="reports"><span class="nav-icon">04</span> Reports</a>
+    </nav>
+
+    <div class="sidebar-panel">
+      <div class="panel-label">Runtime</div>
+      <div class="status-row">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusLabel">Connecting...</span>
+      </div>
+      <div class="version">Local API - v1.0.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="eyebrow">Real-time log monitoring</div>
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSub" class="topbar-sub">Live system health and recent activity</p>
+      </div>
+      <div class="topbar-right">
+        <div class="sim-controls">
+          <label class="sim-label" for="simRate">Simulator rate</label>
+          <input type="number" id="simRate" min="0.1" max="50" step="0.1" value="2" />
+          <span class="sim-unit">/sec</span>
+          <button id="simStart" class="btn btn-primary">Start</button>
+          <button id="simStop" class="btn btn-ghost">Stop</button>
+          <button id="simBurst" class="btn btn-ghost" title="Inject 20 lines">Burst</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="view" id="view-overview">
+      <div class="ops-strip">
+        <div>
+          <span class="strip-label">Current environment</span>
+          <strong>Local development</strong>
+        </div>
+        <div>
+          <span class="strip-label">Watcher</span>
+          <strong id="watcherState">Checking</strong>
+        </div>
+        <div>
+          <span class="strip-label">Simulator</span>
+          <strong id="simState">Checking</strong>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total logs</div>
+          <div class="kpi-value" id="kpiTotal">-</div>
+          <div class="kpi-foot" id="kpiLast">last: -</div>
+        </div>
+        <div class="kpi-card kpi-error">
+          <div class="kpi-label">Errors</div>
+          <div class="kpi-value" id="kpiError">-</div>
+          <div class="kpi-foot">all-time</div>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <div class="kpi-label">Warnings</div>
+          <div class="kpi-value" id="kpiWarn">-</div>
+          <div class="kpi-foot">all-time</div>
+        </div>
+        <div class="kpi-card kpi-info">
+          <div class="kpi-label">Error rate (60m)</div>
+          <div class="kpi-value" id="kpiErrorRate">-</div>
+          <div class="kpi-foot">percent</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Activity (last 24h)</h2>
+            <span class="card-sub">Hourly breakdown</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="hourlyChart" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Level distribution</h2>
+            <span class="card-sub">since server start</span>
+          </div>
+          <div class="donut-wrap">
+            <svg id="donutChart" viewBox="0 0 200 200"></svg>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Recent logs</h2>
+            <a class="card-link" data-view="logs">View all -></a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead>
+              <tbody id="recentLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Recent alerts</h2>
+            <a class="card-link" data-view="alerts">View all -></a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Time</th><th>Severity</th><th>Type</th><th>Message</th></tr></thead>
+              <tbody id="recentAlertsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-logs">
+      <div class="card">
+        <div class="card-head">
+          <h2>Logs</h2>
+          <span class="card-sub" id="logsTotal">0 entries</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="logSearch" placeholder="Search messages..." class="input" />
+          <div class="chip-group" id="logLevelChips">
+            <button class="chip active" data-level="">All</button>
+            <button class="chip" data-level="ERROR">ERROR</button>
+            <button class="chip" data-level="CRITICAL">CRITICAL</button>
+            <button class="chip" data-level="WARNING">WARNING</button>
+            <button class="chip" data-level="INFO">INFO</button>
+            <button class="chip" data-level="DEBUG">DEBUG</button>
+          </div>
+          <button class="btn btn-ghost" id="logsRefresh">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Level</th><th>Source</th><th>Message</th></tr></thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn btn-ghost" id="logsPrev">Prev</button>
+          <span id="logsPager">-</span>
+          <button class="btn btn-ghost" id="logsNext">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-alerts">
+      <div class="card">
+        <div class="card-head">
+          <h2>Alerts</h2>
+          <span class="card-sub" id="alertsTotal">0 alerts</span>
+        </div>
+        <div class="filter-bar">
+          <div class="chip-group" id="alertSevChips">
+            <button class="chip active" data-sev="">All</button>
+            <button class="chip" data-sev="critical">Critical</button>
+            <button class="chip" data-sev="high">High</button>
+            <button class="chip" data-sev="medium">Medium</button>
+            <button class="chip" data-sev="low">Low</button>
+          </div>
+          <div class="chip-group" id="alertResChips">
+            <button class="chip active" data-res="">All</button>
+            <button class="chip" data-res="false">Open</button>
+            <button class="chip" data-res="true">Resolved</button>
+          </div>
+          <button class="btn btn-ghost" id="alertsRefresh">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Severity</th><th>Type</th><th>Message</th><th>Status</th><th></th></tr></thead>
+            <tbody id="alertsBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn btn-ghost" id="alertsPrev">Prev</button>
+          <span id="alertsPager">-</span>
+          <button class="btn btn-ghost" id="alertsNext">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-reports">
+      <div class="card">
+        <div class="card-head">
+          <h2>Summary report</h2>
+          <span class="card-sub" id="reportRange">last 7 days</span>
+        </div>
+        <div class="filter-bar">
+          <label class="inline-field">Period (days)
+            <input type="number" id="reportDays" min="1" max="30" value="7" class="input small" />
+          </label>
+          <button class="btn btn-primary" id="reportRefresh">Generate</button>
+        </div>
+        <div class="report-grid" id="reportGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <script src="app.js"></script>
+</body>
+</html>
